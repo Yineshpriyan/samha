@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Magical Surprise</title>
+    <style>
+        /* --- General Styles --- */
+        :root {
+            --bg-warm: #fdf5e6;
+            --shelf-wood: #4e342e;
+            --shelf-grain: #3e2723;
+            --book-highlight: #b71c1c;
+            --text-color: #3e2723;
+            --gold: #ffd700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #f5e6d3 0%, #d7ccc8 100%);
+            font-family: 'Georgia', serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 2000px;
+        }
+
+        /* --- Scene 1: Realistic Bookshelf --- */
+        .scene-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease;
+        }
+
+        .bookshelf-wrapper {
+            width: 100%;
+            max-width: 800px;
+            padding: 0 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bookshelf {
+            position: relative;
+            width: 100%;
+            height: 30px;
+            background: var(--shelf-wood);
+            background-image: repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(0,0,0,0.1) 50px, rgba(0,0,0,0.1) 100px),
+                              linear-gradient(to bottom, var(--shelf-wood), var(--shelf-grain));
+            border-radius: 4px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4), inset 0 2px 5px rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding: 0 20px;
+            transform-style: preserve-3d;
+        }
+
+        /* Shelf Floor for 3D Depth */
+        .bookshelf::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: rgba(0,0,0,0.2);
+            transform: rotateX(90deg) translateZ(-50px);
+            z-index: -1;
+        }
+
+        /* Shelf Back Panel for Depth */
+        .bookshelf::before {
+            content: '';
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            width: 100%;
+            height: 250px;
+            background: #2d1b15;
+            background-image: linear-gradient(rgba(0,0,0,0.4), transparent);
+            z-index: -1;
+            box-shadow: inset 0 -10px 20px rgba(0,0,0,0.5);
+        }
+
+        .book-rack {
+            position: absolute;
+            bottom: 30px;
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            width: 90%;
+            justify-content: center;
+        }
+
+        .static-book {
+            width: 35px;
+            height: 180px;
+            background: #5d4037;
+            border-radius: 3px 3px 0 0;
+            box-shadow: -2px 0 5px rgba(0,0,0,0.3), inset 2px 0 5px rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Spine Details for Static Books */
+        .static-book::after {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 80%;
+            height: 80%;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .static-book:nth-child(1) { height: 190px; background: #3e2723; width: 40px; }
+        .static-book:nth-child(2) { height: 170px; background: #5d4037; width: 30px; }
+        .static-book:nth-child(3) { height: 200px; background: #2d1b15; width: 45px; }
+        .static-book:nth-child(5) { height: 185px; background: #4e342e; width: 38px; }
+        .static-book:nth-child(6) { height: 175px; background: #3e2723; width: 32px; }
+        .static-book:nth-child(7) { height: 195px; background: #5d4037; width: 42px; }
+
+        /* The Special Book (Realistic Spine) */
+        .special-book-trigger {
+            position: relative;
+            width: 50px;
+            height: 210px;
+            background: var(--book-highlight);
+            background-image: linear-gradient(to right, rgba(0,0,0,0.2), transparent 20%, transparent 80%, rgba(0,0,0,0.2));
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(183, 28, 28, 0.5), -5px 0 10px rgba(0,0,0,0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            padding: 20px 0;
+        }
+
+        /* Gold bands on special book */
+        .special-book-trigger::before, .special-book-trigger::after {
+            content: '';
+            width: 100%;
+            height: 3px;
+            background: var(--gold);
+            box-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        .special-book-trigger:hover {
+            transform: translateY(-15px) scale(1.05) rotateZ(1deg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 30px rgba(183, 28, 28, 0.7);
+        }
+
+        /* Hand & Text Indicator */
+        .indicator {
+            position: absolute;
+            top: -90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            animation: floatHand 2s infinite ease-in-out;
+            z-index: 20;
+        }
+
+        .hand-icon {
+            font-size: 45px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+        }
+
+        .pull-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background: var(--book-highlight);
+            padding: 6px 15px;
+            border-radius: 25px;
+            margin-top: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            white-space: nowrap;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        @keyframes floatHand {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(-5deg); }
+        }
+
+        /* --- Scene 2: Book Animation --- */
+        .book-stage {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .book-3d {
+            position: relative;
+            width: 320px;
+            height: 440px;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+
+        .book-cover {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--book-highlight);
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.1) 100%);
+            border-radius: 5px 15px 15px 5px;
+            box-shadow: 15px 15px 40px rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-origin: left;
+            z-index: 5;
+            transition: transform 1.5s ease;
+            backface-visibility: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .book-cover.front {
+            border-left: 12px solid #8e0000;
+        }
+
+        .book-cover.back {
+            transform: rotateY(0deg);
+            z-index: 1;
+        }
+
+        .page {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: calc(100% - 15px);
+            height: calc(100% - 20px);
+            background: #fff;
+            background-image: linear-gradient(to right, #eee 0%, #fff 5%, #fff 95%, #eee 100%);
+            border-radius: 0 10px 10px 0;
+            transform-origin: left;
+            transition: transform 1s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            backface-visibility: hidden;
+            border-left: 1px solid #ddd;
+            z-index: 2;
+            box-shadow: inset 5px 0 10px rgba(0,0,0,0.05);
+        }
+
+        /* --- Scene 3: Greeting --- */
+        .greeting-content {
+            opacity: 0;
+            text-align: center;
+            transition: opacity 1s ease 1s;
+        }
+
+        .greeting-text {
+            font-size: 36px;
+            color: #b71c1c;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(183, 28, 28, 0.2);
+            animation: softFloat 3s infinite ease-in-out;
+        }
+
+        .heart {
+            color: #e91e63;
+            font-size: 50px;
+            display: block;
+            margin-top: 15px;
+            animation: pulseHeart 1.5s infinite ease-in-out;
+        }
+
+        @keyframes softFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+
+        /* --- Animation States --- */
+        .book-stage.active {
+            display: flex;
+        }
+
+        .book-3d.open {
+            transform: rotateY(0deg) translateX(160px);
+        }
+
+        .book-3d.open .front {
+            transform: rotateY(-160deg);
+        }
+
+        .book-3d.open .page-1 {
+            transform: rotateY(-155deg);
+            transition-delay: 0.2s;
+        }
+
+        .book-3d.open .page-2 {
+            transform: rotateY(-150deg);
+            transition-delay: 0.4s;
+        }
+
+        .book-3d.open .greeting-content {
+            opacity: 1;
+        }
+
+        /* Overlay for transition */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0);
+            pointer-events: none;
+            transition: background 1s ease;
+            z-index: 50;
+        }
+
+        .overlay.active {
+            background: rgba(0,0,0,0.4);
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.8);
+            border: none;
+            padding: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+            background: white;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            .book-3d {
+                width: 220px;
+                height: 320px;
+            }
+            .book-3d.open {
+                transform: rotateY(0deg) translateX(110px);
+            }
+            .greeting-text {
+                font-size: 28px;
+            }
+            .bookshelf-wrapper {
+                max-width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Scene 1: Realistic Bookshelf -->
+    <div class="scene-container" id="shelfScene">
+        <div class="bookshelf-wrapper">
+            <div class="bookshelf">
+                <div class="book-rack">
+                    <!-- Left Side Panel -->
+                    <div style="width: 10px; height: 150px; background: var(--shelf-wood); border-radius: 2px; margin-right: 5px; box-shadow: 2px 0 5px rgba(0,0,0,0.3);"></div>
+                    
+                    <div class="static-book" style="background: #2c3e50; height: 185px; width: 38px;">
+                        <div style="height: 20px; border-bottom: 1px solid gold; margin-top: 20px;"></div>
+                    </div>
+                    <div class="static-book" style="background: #7f8c8d; height: 165px; width: 32px;"></div>
+                    <div class="static-book" style="background: #1e272e; height: 200px; width: 42px;">
+                        <div style="color: rgba(255,255,255,0.3); font-size: 8px; transform: rotate(90deg); margin-top: 50px; white-space: nowrap;">HISTORY</div>
+                    </div>
+                    
+                    <!-- The Special Book -->
+                    <div class="special-book-trigger" id="pullMeBook">
+                        <div style="color: var(--gold); font-size: 10px; font-weight: bold; letter-spacing: 2px; transform: rotate(90deg);">SURPRISE</div>
+                        <div class="indicator">
+                            <span class="hand-icon">👆</span>
+                            <span class="pull-text">Pull Me</span>
+                        </div>
+                    </div>
+
+                    <div class="static-book" style="background: #273c75; height: 190px; width: 40px;"></div>
+                    <div class="static-book" style="background: #353b48; height: 175px; width: 35px;">
+                        <div style="height: 10px; border-top: 1px solid silver; border-bottom: 1px solid silver; margin-top: 30px;"></div>
+                    </div>
+                    <div class="static-book" style="background: #2f3640; height: 195px; width: 45px;"></div>
+                    <div class="static-book" style="background: #192a56; height: 180px; width: 38px;"></div>
+                    
+                    <!-- Right Side Panel -->
+                    <div style="width: 10px; height: 150px; background: var(--shelf-wood); border-radius: 2px; margin-left: 5px; box-shadow: -2px 0 5px rgba(0,0,0,0.3);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transition Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Scene 2 & 3: Book Animation & Greeting -->
+    <div class="book-stage" id="bookStage">
+        <div class="book-3d" id="mainBook">
+            <!-- Back Cover -->
+            <div class="book-cover back"></div>
+
+            <!-- Pages -->
+            <div class="page page-3" id="finalPage">
+                <div class="greeting-content">
+                    <p class="greeting-text">Hi Samha ❤️</p>
+                    <span class="heart">💖</span>
+                </div>
+            </div>
+            <div class="page page-2"></div>
+            <div class="page page-1"></div>
+
+            <!-- Front Cover -->
+            <div class="book-cover front">
+                <div style="color: white; font-size: 24px; text-align: center; padding: 20px; border: 2px solid rgba(255,255,255,0.3); border-radius: 10px; width: 80%;">
+                    A Little Story<br>
+                    <span style="font-size: 14px; opacity: 0.7;">For Someone Special</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="sound-toggle" id="soundToggle" title="Toggle Sound">🔇</button>
+
+    <script>
+        // --- Interaction Logic ---
+
+        const pullMeBook = document.getElementById('pullMeBook');
+        const shelfScene = document.getElementById('shelfScene');
+        const bookStage = document.getElementById('bookStage');
+        const mainBook = document.getElementById('mainBook');
+        const overlay = document.getElementById('overlay');
+        const soundToggle = document.getElementById('soundToggle');
+
+        let soundEnabled = false;
+        let audioCtx = null;
+
+        // Sound Toggle
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled && !audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        });
+
+        // Simple beep sound for page flips
+        function playFlipSound() {
+            if (!soundEnabled || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        // Trigger the animation sequence
+        pullMeBook.addEventListener('click', () => {
+            startSequence();
+        });
+
+        function startSequence() {
+            // 1. Visual feedback on shelf
+            pullMeBook.style.transform = 'translateZ(50px) translateY(-20px) scale(1.1)';
+            pullMeBook.style.opacity = '0';
+            
+            // 2. Fade out shelf and show overlay
+            overlay.classList.add('active');
+            
+            setTimeout(() => {
+                shelfScene.style.opacity = '0';
+                
+                // 3. Prepare the 3D book stage
+                bookStage.classList.add('active');
+                
+                // Initial position (small and centered)
+                mainBook.style.transform = 'scale(0.1) rotateY(0deg)';
+                
+                setTimeout(() => {
+                    // 4. Slide out and move to center
+                    overlay.classList.remove('active');
+                    mainBook.style.transform = 'scale(1) rotateY(-20deg)';
+                    
+                    setTimeout(() => {
+                        // 5. Open the book
+                        mainBook.classList.add('open');
+                        
+                        // Play sounds with delays matching page flips
+                        setTimeout(playFlipSound, 200);
+                        setTimeout(playFlipSound, 400);
+                        setTimeout(playFlipSound, 600);
+                        
+                    }, 1500);
+                }, 100);
+            }, 600);
+        }
+
+        console.log("Magical Surprise Page Loaded.");
+    </script>
+</body>
+</html>
+
